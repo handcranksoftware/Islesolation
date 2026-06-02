@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ISLESOLATION — HANDCRANK SOFTWARE</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Share+Tech+Mono&family=Barlow+Condensed:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --sand:      #d4c49a;
+      --sand-lt:   #ede0c0;
+      --sand-dk:   #b0a07a;
+      --green:     #3d5c2e;
+      --green-lt:  #5a7d42;
+      --green-dk:  #253a1a;
+      --blue:      #2a4f6e;
+      --blue-lt:   #4a7fa0;
+      --blue-dk:   #102030;
+      --ink:       #0d1a0a;
+      --font-display: 'Oswald', sans-serif;
+      --font-mono:    'Share Tech Mono', monospace;
+      --font-body:    'Barlow Condensed', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--ink);
+      color: var(--sand);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.5;
+      cursor: crosshair;
+      overflow-x: hidden;
+    }
+
+    /* grain overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      mix-blend-mode: overlay;
+    }
+
+    /* spine */
+    .xbox-spine {
+      position: fixed;
+      left: 0; top: 0; bottom: 0;
+      width: 38px;
+      background: var(--green-dk);
+      border-right: 3px solid var(--green-lt);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0;
+    }
+    .spine-logo {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      transform: rotate(180deg);
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--sand-lt);
+    }
+    .spine-badge {
+      width: 26px; height: 26px;
+      background: var(--green-lt);
+      border: 2px solid var(--sand-dk);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display);
+      font-size: 7px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: 0.05em;
+      text-align: center;
+      line-height: 1.1;
+    }
+    .spine-copyright {
+      writing-mode: vertical-rl;
+      font-family: var(--font-mono);
+      font-size: 7px;
+      color: var(--green-lt);
+      opacity: 0.6;
+      letter-spacing: 0.1em;
+    }
+
+    .box-wrap {
+      margin-left: 38px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* hero */
+    .box-front {
+      position: relative;
+      background: linear-gradient(160deg, var(--green-dk) 0%, var(--blue-dk) 55%, var(--ink) 100%);
+      overflow: hidden;
+      min-height: 520px;
+      display: flex;
+      flex-direction: column;
+    }
+    .box-front::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 70% 80%, rgba(42,79,110,0.45) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 40% at 30% 60%, rgba(61,92,46,0.35) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 30% at 55% 30%, rgba(212,196,154,0.08) 0%, transparent 50%);
+      pointer-events: none;
+    }
+    .scanlines {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px, transparent 3px,
+        rgba(0,0,0,0.06) 3px, rgba(0,0,0,0.06) 4px
+      );
+      pointer-events: none;
+      z-index: 5;
+    }
+    .horizon {
+      position: absolute;
+      bottom: 110px; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--blue-lt), var(--sand-dk), transparent);
+      animation: horizonPulse 6s ease-in-out infinite;
+    }
+    @keyframes horizonPulse {
+      0%, 100% { opacity: 0.3; }
+      50%       { opacity: 0.8; }
+    }
+    .island-silhouette {
+      position: absolute;
+      bottom: 108px; left: 50%;
+      transform: translateX(-50%);
+      width: 420px; height: 70px;
+      background: var(--green-dk);
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+      opacity: 0.6;
+      filter: blur(1px);
+    }
+    .island-silhouette::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 20%; right: 25%;
+      height: 90px;
+      background: var(--green);
+      border-radius: 50% 40% 0 0 / 100% 90% 0 0;
+      opacity: 0.7;
+    }
+    .waves {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 110px;
+      overflow: hidden;
+    }
+    .wave {
+      position: absolute;
+      bottom: 0; left: -50%; right: -50%;
+      height: 60px;
+      background: var(--blue-dk);
+      border-radius: 50% 50% 0 0;
+      opacity: 0.6;
+    }
+    .wave:nth-child(1) { animation: wave1 7s ease-in-out infinite; bottom: 0; }
+    .wave:nth-child(2) { animation: wave2 9s ease-in-out infinite; bottom: 10px; opacity: 0.3; background: var(--blue); }
+    .wave:nth-child(3) { animation: wave1 11s ease-in-out infinite reverse; bottom: 20px; opacity: 0.15; }
+    @keyframes wave1 { 0%,100%{transform:translateX(0) scaleY(1)} 50%{transform:translateX(3%) scaleY(1.05)} }
+    @keyframes wave2 { 0%,100%{transform:translateX(0) scaleY(1)} 50%{transform:translateX(-4%) scaleY(0.95)} }
+
+    /* top bar */
+    .top-bar {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 28px 10px 20px;
+      background: rgba(13,26,10,0.7);
+      border-bottom: 2px solid var(--green-lt);
+      backdrop-filter: blur(4px);
+    }
+    .top-bar-studio {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--sand-dk);
+    }
+    .top-bar-platform {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .platform-pill {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      padding: 3px 8px;
+      border: 1px solid var(--green-lt);
+      color: var(--green-lt);
+      text-transform: uppercase;
+    }
+
+    /* title block */
+    .title-block {
+      position: relative;
+      z-index: 10;
+      padding: 48px 28px 160px 28px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: flex-start;
+    }
+    .title-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--blue-lt);
+      margin-bottom: 18px;
+      animation: fadeUp 0.8s ease both;
+    }
+
+    /* logo image spot — sized to the actual image: 565x106 */
+    .game-logo-img {
+      display: block;
+      width: 565px;
+      max-width: 90vw;
+      height: auto;
+      /* image-spot style: dashed border placeholder until image loads */
+      animation: fadeUp 0.9s ease both 0.1s;
+    }
+    /* if image fails / not yet placed, show a clearly labelled slot */
+    .game-logo-img[src="logo.png"]:not([naturalWidth]) {
+      min-height: 106px;
+      border: 2px dashed rgba(212,196,154,0.3);
+      background: rgba(13,26,10,0.5);
+    }
+
+    .title-tagline {
+      margin-top: 20px;
+      font-family: var(--font-body);
+      font-style: italic;
+      font-size: 17px;
+      font-weight: 300;
+      letter-spacing: 0.08em;
+      color: var(--sand-dk);
+      max-width: 480px;
+      border-left: 3px solid var(--green-lt);
+      padding-left: 14px;
+      animation: fadeUp 1s ease both 0.25s;
+    }
+
+    /* rating badge */
+    .rating-badge {
+      position: absolute;
+      top: 48px; right: 28px;
+      z-index: 20;
+      background: var(--sand-lt);
+      border: 3px solid var(--ink);
+      padding: 6px 8px;
+      display: flex; flex-direction: column; align-items: center;
+      font-family: var(--font-display);
+      animation: fadeUp 1s ease both 0.3s;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+    .rating-letter { font-size: 32px; font-weight: 700; color: var(--ink); line-height: 1; }
+    .rating-word   { font-size: 7px; font-weight: 600; letter-spacing: 0.15em; color: var(--ink); text-transform: uppercase; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .divider-bar {
+      height: 6px;
+      background: linear-gradient(90deg, var(--green-lt), var(--sand-dk), var(--blue-lt));
+      position: relative;
+      z-index: 10;
+    }
+
+    /* back of box */
+    .box-back {
+      background: linear-gradient(180deg, #0d1f0a 0%, #081420 60%, #0d1a0a 100%);
+      padding: 0 28px 60px;
+      position: relative;
+    }
+    .back-top {
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(90,125,66,0.3);
+      margin-bottom: 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .back-top-title {
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--green-lt);
+    }
+    .back-top-barcode {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--sand-dk);
+      opacity: 0.4;
+      letter-spacing: 0.1em;
+    }
+
+    /* section label */
+    .section-label {
+      font-family: var(--font-display);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--green-lt);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(90,125,66,0.3);
+    }
+
+    /* teaser quote */
+    .teaser-quote {
+      text-align: center;
+      padding: 32px 20px;
+      border-top: 1px solid rgba(90,125,66,0.2);
+      border-bottom: 1px solid rgba(90,125,66,0.2);
+      margin-bottom: 40px;
+    }
+    .teaser-quote p {
+      font-family: var(--font-display);
+      font-size: clamp(18px, 3vw, 28px);
+      font-weight: 400;
+      font-style: italic;
+      letter-spacing: 0.04em;
+      color: var(--sand-lt);
+      max-width: 640px;
+      margin: 0 auto;
+      text-shadow: 0 0 30px rgba(61,92,46,0.4);
+    }
+    .teaser-quote cite {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--green-lt);
+      margin-top: 12px;
+      font-style: normal;
+    }
+
+    /* trailer */
+    .trailer-section { margin-bottom: 40px; }
+    .trailer-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: var(--ink);
+      border: 2px solid var(--green-lt);
+      overflow: hidden;
+      box-shadow: 0 0 40px rgba(61,92,46,0.3), 6px 6px 0 var(--green-dk);
+    }
+    .trailer-frame iframe { width: 100%; height: 100%; border: none; display: block; }
+    .trailer-corner {
+      position: absolute;
+      width: 16px; height: 16px;
+      border-color: var(--sand-lt);
+      border-style: solid;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .trailer-corner.tl { top: 0; left: 0; border-width: 2px 0 0 2px; }
+    .trailer-corner.tr { top: 0; right: 0; border-width: 2px 2px 0 0; }
+    .trailer-corner.bl { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+    .trailer-corner.br { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+
+    /* two col */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      margin-bottom: 40px;
+    }
+    @media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
+
+    .desc-block { display: flex; flex-direction: column; gap: 14px; }
+    .desc-line {
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 300;
+      line-height: 1.6;
+      color: var(--sand-dk);
+      letter-spacing: 0.02em;
+    }
+    .desc-line strong { color: var(--sand-lt); font-weight: 600; }
+    .desc-line em     { color: var(--blue-lt); font-style: italic; }
+
+    .features { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .features li {
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.05em;
+      color: var(--sand);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .features li::before {
+      content: '▸';
+      color: var(--green-lt);
+      font-size: 11px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* screenshots — commented out in HTML, styles kept */
+    .screenshots-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 40px;
+    }
+    @media (max-width: 600px) { .screenshots-grid { grid-template-columns: 1fr; } }
+    .screenshot-slot {
+      aspect-ratio: 16/10;
+      background: rgba(13,26,10,0.8);
+      border: 2px dashed rgba(90,125,66,0.35);
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .screenshot-slot:hover { border-color: var(--green-lt); transform: scale(1.02); z-index: 2; }
+    .screenshot-slot img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .ss-num {
+      position: absolute;
+      top: 6px; right: 8px;
+      font-family: var(--font-mono);
+      font-size: 8px;
+      color: rgba(90,125,66,0.6);
+    }
+    .ss-label {
+      position: absolute;
+      bottom: 6px; left: 8px;
+      font-family: var(--font-mono);
+      font-size: 8px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(212,196,154,0.45);
+    }
+    /* empty slot indicator */
+    .screenshot-slot .ss-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 8px;
+      letter-spacing: 0.15em;
+      color: rgba(90,125,66,0.25);
+      text-transform: uppercase;
+    }
+
+    /* survivor roster */
+    .roster { margin-bottom: 40px; }
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 700px) { .roster-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .survivor-card {
+      background: rgba(13,26,10,0.8);
+      border: 1px solid rgba(90,125,66,0.25);
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .survivor-card:hover {
+      border-color: var(--green-lt);
+      background: rgba(37,58,26,0.6);
+    }
+
+    /* portrait: image on top of color swatch letter */
+    .survivor-swatch {
+      width: 100%;
+      aspect-ratio: 1;
+      border: 1px solid rgba(90,125,66,0.2);
+      margin-bottom: 4px;
+      position: relative;
+      overflow: hidden;
+    }
+    /* color bg per character */
+    .s-lars  { background: linear-gradient(135deg, #2a3820, #3d5c2e); }
+    .s-pablo { background: linear-gradient(135deg, #1a2040, #2a3a60); }
+    .s-zack  { background: linear-gradient(135deg, #401010, #6a2020); }
+    .s-gus   { background: linear-gradient(135deg, #101018, #28223a); }
+    .s-jill  { background: linear-gradient(135deg, #102030, #1a4a60); }
+
+    /* letter fallback, centered in swatch */
+    .swatch-letter {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      color: rgba(212,196,154,0.18);
+      pointer-events: none;
+      z-index: 1;
+    }
+    /* portrait image sits on top of letter */
+    .swatch-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      z-index: 2;
+      display: block;
+    }
+    /* image spot dashed outline when image not yet placed */
+    .swatch-img-slot {
+      position: absolute;
+      inset: 4px;
+      border: 1px dashed rgba(212,196,154,0.2);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .survivor-name {
+      font-family: var(--font-display);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--sand-lt);
+      line-height: 1.2;
+    }
+    .survivor-role {
+      font-family: var(--font-mono);
+      font-size: 8px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--sand-dk);
+      opacity: 0.6;
+    }
+    .survivor-flag {
+      font-family: var(--font-mono);
+      font-size: 7px;
+      color: var(--blue-lt);
+      opacity: 0.7;
+      letter-spacing: 0.05em;
+      margin-top: 2px;
+    }
+
+    /* bottom bar */
+    .bottom-bar {
+      border-top: 1px solid rgba(90,125,66,0.25);
+      padding-top: 22px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 20px;
+      align-items: end;
+    }
+    .bottom-copy {
+      font-family: var(--font-mono);
+      font-size: 7.5px;
+      line-height: 1.7;
+      color: var(--sand-dk);
+      opacity: 0.45;
+      letter-spacing: 0.06em;
+    }
+    .bottom-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .upc-bars {
+      display: flex;
+      gap: 2px;
+      align-items: flex-end;
+      height: 36px;
+    }
+    .upc-bars span {
+      display: block;
+      width: 2px;
+      background: var(--sand-dk);
+      opacity: 0.35;
+    }
+    .upc-num {
+      font-family: var(--font-mono);
+      font-size: 7px;
+      color: var(--sand-dk);
+      opacity: 0.3;
+      letter-spacing: 0.15em;
+    }
+    .bottom-logos {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      align-items: center;
+    }
+    .logo-box {
+      font-family: var(--font-display);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      padding: 4px 7px;
+      border: 1.5px solid;
+      text-transform: uppercase;
+    }
+    .logo-win   { border-color: rgba(74,127,160,0.5); color: rgba(74,127,160,0.7); }
+    .logo-linux { border-color: rgba(90,125,66,0.5);  color: rgba(90,125,66,0.7);  }
+  </style>
+</head>
+<body>
+
+  <!-- spine -->
+  <div class="xbox-spine">
+    <div class="spine-logo">HANDCRANK SOFTWARE</div>
+    <div class="spine-badge">M<br>17+</div>
+    <div class="spine-copyright">&copy; 2024 HANDCRANK</div>
+  </div>
+
+  <div class="box-wrap">
+
+    <!-- FRONT FACE -->
+    <header class="box-front">
+      <div class="scanlines"></div>
+
+      <div class="top-bar">
+        <span class="top-bar-studio">HANDCRANK SOFTWARE</span>
+        <div class="top-bar-platform">
+          <span class="platform-pill">WINDOWS</span>
+          <span class="platform-pill">LINUX</span>
+        </div>
+      </div>
+
+      <div class="title-block">
+        <div class="title-eyebrow">A SINGLEPLAYER SURVIVAL EXPERIENCE</div>
+
+        <!-- logo image spot: 565x106px — swap src to logo.png when ready -->
+        <img
+          class="game-logo-img"
+          src="logo.png"
+          alt="ISLESOLATION"
+          width="565"
+          height="106"
+        />
+
+        <p class="title-tagline">
+          Five strangers. One island. One truth buried underneath it.
+        </p>
+
+        <div class="rating-badge">
+          <span class="rating-letter">M</span>
+          <span class="rating-word">Mature</span>
+          <span class="rating-word">17+</span>
+        </div>
+      </div>
+
+      <div class="horizon"></div>
+      <div class="island-silhouette"></div>
+      <div class="waves">
+        <div class="wave"></div>
+        <div class="wave"></div>
+        <div class="wave"></div>
+      </div>
+    </header>
+
+    <div class="divider-bar"></div>
+
+    <!-- BACK OF BOX -->
+    <main class="box-back">
+      <div class="back-top">
+        <span class="back-top-title">BACK OF BOX</span>
+        <span class="back-top-barcode">HC-ISL-001 &middot; REV.A</span>
+      </div>
+
+      <div class="teaser-quote">
+        <p>"The crash wasn't the worst thing that happened to you."</p>
+        <cite>ISLESOLATION</cite>
+      </div>
+
+      <!-- TRAILER EMBED -->
+      <!--
+      <div class="trailer-section">
+        <div class="section-label">GAMEPLAY TRAILER</div>
+        <div class="trailer-frame">
+          <div class="trailer-corner tl"></div>
+          <div class="trailer-corner tr"></div>
+          <div class="trailer-corner bl"></div>
+          <div class="trailer-corner br"></div>
+          <iframe
+            src="https://www.youtube.com/embed/dQw4w9WgXcQ?controls=1&rel=0&modestbranding=1"
+            title="ISLESOLATION Official Trailer"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        </div>
+      </div>
+      -->
+
+      <!-- DESCRIPTION + FEATURES -->
+      <div class="two-col">
+        <div class="desc-block">
+          <p class="desc-line">
+            A <strong>plane goes down</strong> somewhere in the ocean.
+            Five people walk out of the wreckage.
+            <em>None of them know why.</em>
+          </p>
+          <p class="desc-line">
+            The island doesn't want to be survived.
+            The strangers don't want to trust each other.
+            <em>Something on this island doesn't add up.</em>
+          </p>
+          <p class="desc-line">
+            There's a truth buried here they were never supposed to reach.
+            And whatever they decide to do with it.
+          </p>
+        </div>
+
+        <ul class="features">
+          <li>Control <strong>all five survivors</strong>, each alive in the world at all times</li>
+          <li>Full survival systems: hunger, thirst, temperature, injury, building</li>
+          <li>A world that doesn't pause while you're not watching</li>
+          <li>Permadeath. Their body stays. It's lootable.</li>
+          <li>Doom-era billboard sprites in a gritty 3D island world</li>
+          <li>Singleplayer. No missions. The island tells you when something changes.</li>
+          <li>An ending that goes somewhere most survival games don't.</li>
+          <li>Many possible endings. <em>Not all of them are yours to choose.</em></li>
+        </ul>
+      </div>
+
+      <!--
+      SCREENSHOTS SECTION — uncomment when screenshots are ready
+
+      <div class="section-label">SCREENSHOTS</div>
+      <div class="screenshots-grid">
+        <div class="screenshot-slot">
+          <img src="screenshot1.png" alt="Screenshot 1" />
+          <span class="ss-num">01</span>
+          <span class="ss-label">EASTERN BEACH</span>
+        </div>
+        <div class="screenshot-slot">
+          <img src="screenshot2.png" alt="Screenshot 2" />
+          <span class="ss-num">02</span>
+          <span class="ss-label">INTERIOR FOREST</span>
+        </div>
+        <div class="screenshot-slot">
+          <img src="screenshot3.png" alt="Screenshot 3" />
+          <span class="ss-num">03</span>
+          <span class="ss-label">CENTER OF THE ISLAND</span>
+        </div>
+      </div>
+
+      END SCREENSHOTS SECTION -->
+
+      <!-- SURVIVOR ROSTER -->
+      <div class="roster">
+        <div class="section-label">FIVE SURVIVORS</div>
+        <div class="roster-grid">
+
+          <div class="survivor-card">
+            <div class="survivor-swatch s-pablo">
+              <span class="swatch-letter">P</span>
+              <img class="swatch-img" src="pablo.png" alt="Pablo DePercy Lambert" onerror="this.style.display='none'" />
+              <span class="swatch-img-slot"></span>
+            </div>
+            <div class="survivor-name">Pablo<br>DePercy</div>
+            <div class="survivor-role">Unknown</div>
+            <div class="survivor-flag">American</div>
+          </div>
+
+          <div class="survivor-card">
+            <div class="survivor-swatch s-lars">
+              <span class="swatch-letter">L</span>
+              <!-- place lars.png in same folder -->
+              <img class="swatch-img" src="lars.png" alt="Lars Curati" onerror="this.style.display='none'" />
+              <span class="swatch-img-slot"></span>
+            </div>
+            <div class="survivor-name">Lars<br>Curati</div>
+            <div class="survivor-role">Veteran</div>
+            <div class="survivor-flag">American</div>
+          </div>
+
+          <div class="survivor-card">
+            <div class="survivor-swatch s-gus">
+              <span class="swatch-letter">G</span>
+              <img class="swatch-img" src="gus.png" alt="Gustavus Wacktosh" onerror="this.style.display='none'" />
+              <span class="swatch-img-slot"></span>
+            </div>
+            <div class="survivor-name">Gustavus<br>Wacktosh</div>
+            <div class="survivor-role">Gov. Employee</div>
+            <div class="survivor-flag">American</div>
+          </div>
+
+          <div class="survivor-card">
+            <div class="survivor-swatch s-jill">
+              <span class="swatch-letter">J</span>
+              <img class="swatch-img" src="jill.png" alt="Jill Lazehare" onerror="this.style.display='none'" />
+              <span class="swatch-img-slot"></span>
+            </div>
+            <div class="survivor-name">Jill<br>Lazehare</div>
+            <div class="survivor-role">Athlete</div>
+            <div class="survivor-flag">Jamaican</div>
+          </div>
+
+          <div class="survivor-card">
+            <div class="survivor-swatch s-zack">
+              <span class="swatch-letter">Z</span>
+              <img class="swatch-img" src="zack.png" alt="Zackovich Primivesh" onerror="this.style.display='none'" />
+              <span class="swatch-img-slot"></span>
+            </div>
+            <div class="survivor-name">Zackovich<br>Primivesh</div>
+            <div class="survivor-role">Architect</div>
+            <div class="survivor-flag">Russian</div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- BOTTOM BAR -->
+      <div class="bottom-bar">
+        <div class="bottom-copy">
+          &copy; 2024 HANDCRANK SOFTWARE. ALL RIGHTS RESERVED.<br>
+          ISLESOLATION IS A TRADEMARK OF HANDCRANK SOFTWARE.<br>
+          THE EVENTS AND CHARACTERS IN THIS GAME ARE FICTIONAL.
+        </div>
+        <div class="bottom-center">
+          <div class="upc-bars" id="upc"></div>
+          <div class="upc-num">HC 0 00001 00001 3</div>
+        </div>
+        <div class="bottom-logos">
+          <span class="logo-box logo-win">WINDOWS</span>
+          <span class="logo-box logo-linux">LINUX</span>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    const upc = document.getElementById('upc');
+    const heights = [28,18,36,22,30,16,36,24,20,36,18,26,36,20,28,16,36,22,30,36,18,24,28,36,20,16,36,26,22,36];
+    heights.forEach(h => {
+      const bar = document.createElement('span');
+      bar.style.height = h + 'px';
+      upc.appendChild(bar);
+    });
+  </script>
+</body>
+</html>
