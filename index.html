@@ -4,7 +4,45 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ISLESOLATION — HANDCRANK SOFTWARE</title>
-  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="icon" type="image/png" href="icon.png" />
+
+  <!-- ═══════════════════════════════════════════════════════════
+       SOCIAL EMBED META TAGS
+       Works on: Discord · Twitter/X · Telegram · Facebook · Slack
+                 iMessage · WhatsApp · LinkedIn · Signal
+  ═══════════════════════════════════════════════════════════ -->
+
+  <!-- Primary meta -->
+  <meta name="description" content="Five strangers. One island. One truth buried underneath it. A singleplayer survival experience from Handcrank Software." />
+  <meta name="author" content="Handcrank Software" />
+  <meta name="theme-color" content="#3d5c2e" />
+
+  <!-- Open Graph (Discord, Facebook, Slack, Telegram, LinkedIn, WhatsApp) -->
+  <meta property="og:type"        content="website" />
+  <meta property="og:site_name"   content="Handcrank Software" />
+  <meta property="og:title"       content="ISLESOLATION" />
+  <meta property="og:description" content="The crash wasn't the worst thing that happened to you. A singleplayer survival game, five survivors, one island, one buried truth." />
+  <meta property="og:image"       content="embed.png" />
+  <meta property="og:image:type"  content="image/png" />
+  <meta property="og:image:width"  content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta property="og:image:alt"   content="ISLESOLATION, a survival game by Handcrank Software" />
+  <meta property="og:url" content="https://handcranksoftware.github.io/Islesolation/" />
+
+  <!-- Twitter / X Card -->
+  <!-- "summary_large_image" gives the big banner preview in tweets -->
+  <meta name="twitter:card"        content="summary_large_image" />
+  <meta name="twitter:site"        content="@HandcrankSW" />
+  <meta name="twitter:creator"     content="@HandcrankSW" />
+  <meta name="twitter:title"       content="ISLESOLATION" />
+  <meta name="twitter:description" content="The crash wasn't the worst thing that happened to you. A singleplayer survival game, five survivors, one island, one buried truth. 2026." />
+  <meta name="twitter:image"       content="embed.png" />
+  <meta name="twitter:image:alt"   content="ISLESOLATION, a survival game by Handcrank Software" />
+
+  <!-- ═══════════════════════════════════════════════════════════
+       END SOCIAL EMBED META TAGS
+  ═══════════════════════════════════════════════════════════ -->
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Share+Tech+Mono&family=Barlow+Condensed:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&display=swap" rel="stylesheet" />
 
@@ -240,16 +278,13 @@
       animation: fadeUp 0.8s ease both;
     }
 
-    /* logo image spot — sized to the actual image: 565x106 */
     .game-logo-img {
       display: block;
       width: 565px;
       max-width: 90vw;
       height: auto;
-      /* image-spot style: dashed border placeholder until image loads */
       animation: fadeUp 0.9s ease both 0.1s;
     }
-    /* if image fails / not yet placed, show a clearly labelled slot */
     .game-logo-img[src="logo.png"]:not([naturalWidth]) {
       min-height: 106px;
       border: 2px dashed rgba(212,196,154,0.3);
@@ -328,7 +363,6 @@
       letter-spacing: 0.1em;
     }
 
-    /* section label */
     .section-label {
       font-family: var(--font-display);
       font-size: 10px;
@@ -348,7 +382,6 @@
       background: rgba(90,125,66,0.3);
     }
 
-    /* teaser quote */
     .teaser-quote {
       text-align: center;
       padding: 32px 20px;
@@ -378,7 +411,6 @@
       font-style: normal;
     }
 
-    /* trailer */
     .trailer-section { margin-bottom: 40px; }
     .trailer-frame {
       position: relative;
@@ -403,7 +435,6 @@
     .trailer-corner.bl { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
     .trailer-corner.br { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
 
-    /* two col */
     .two-col {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -443,7 +474,6 @@
       margin-top: 2px;
     }
 
-    /* screenshots — commented out in HTML, styles kept */
     .screenshots-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -460,11 +490,7 @@
       transition: border-color 0.2s, transform 0.2s;
     }
     .screenshot-slot:hover { border-color: var(--green-lt); transform: scale(1.02); z-index: 2; }
-    .screenshot-slot img {
-      width: 100%; height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .screenshot-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .ss-num {
       position: absolute;
       top: 6px; right: 8px;
@@ -481,21 +507,7 @@
       text-transform: uppercase;
       color: rgba(212,196,154,0.45);
     }
-    /* empty slot indicator */
-    .screenshot-slot .ss-placeholder {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-mono);
-      font-size: 8px;
-      letter-spacing: 0.15em;
-      color: rgba(90,125,66,0.25);
-      text-transform: uppercase;
-    }
 
-    /* survivor roster */
     .roster { margin-bottom: 40px; }
     .roster-grid {
       display: grid;
@@ -518,7 +530,6 @@
       background: rgba(37,58,26,0.6);
     }
 
-    /* portrait: image on top of color swatch letter */
     .survivor-swatch {
       width: 100%;
       aspect-ratio: 1;
@@ -527,14 +538,12 @@
       position: relative;
       overflow: hidden;
     }
-    /* color bg per character */
     .s-lars  { background: linear-gradient(135deg, #2a3820, #3d5c2e); }
     .s-pablo { background: linear-gradient(135deg, #1a2040, #2a3a60); }
     .s-zack  { background: linear-gradient(135deg, #401010, #6a2020); }
     .s-gus   { background: linear-gradient(135deg, #101018, #28223a); }
     .s-jill  { background: linear-gradient(135deg, #102030, #1a4a60); }
 
-    /* letter fallback, centered in swatch */
     .swatch-letter {
       position: absolute;
       inset: 0;
@@ -549,7 +558,6 @@
       pointer-events: none;
       z-index: 1;
     }
-    /* portrait image sits on top of letter */
     .swatch-img {
       position: absolute;
       inset: 0;
@@ -560,7 +568,6 @@
       z-index: 2;
       display: block;
     }
-    /* image spot dashed outline when image not yet placed */
     .swatch-img-slot {
       position: absolute;
       inset: 4px;
@@ -595,7 +602,6 @@
       margin-top: 2px;
     }
 
-    /* bottom bar */
     .bottom-bar {
       border-top: 1px solid rgba(90,125,66,0.25);
       padding-top: 22px;
@@ -682,7 +688,6 @@
       <div class="title-block">
         <div class="title-eyebrow">A SINGLEPLAYER SURVIVAL EXPERIENCE</div>
 
-        <!-- logo image spot: 565x106px — swap src to logo.png when ready -->
         <img
           class="game-logo-img"
           src="logo.png"
@@ -725,25 +730,6 @@
         <cite>ISLESOLATION</cite>
       </div>
 
-      <!-- TRAILER EMBED -->
-      <!--
-      <div class="trailer-section">
-        <div class="section-label">GAMEPLAY TRAILER</div>
-        <div class="trailer-frame">
-          <div class="trailer-corner tl"></div>
-          <div class="trailer-corner tr"></div>
-          <div class="trailer-corner bl"></div>
-          <div class="trailer-corner br"></div>
-          <iframe
-            src="https://www.youtube.com/embed/dQw4w9WgXcQ?controls=1&rel=0&modestbranding=1"
-            title="ISLESOLATION Official Trailer"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowfullscreen>
-          </iframe>
-        </div>
-      </div>
-      -->
-
       <!-- DESCRIPTION + FEATURES -->
       <div class="two-col">
         <div class="desc-block">
@@ -775,30 +761,6 @@
         </ul>
       </div>
 
-      <!--
-      SCREENSHOTS SECTION — uncomment when screenshots are ready
-
-      <div class="section-label">SCREENSHOTS</div>
-      <div class="screenshots-grid">
-        <div class="screenshot-slot">
-          <img src="screenshot1.png" alt="Screenshot 1" />
-          <span class="ss-num">01</span>
-          <span class="ss-label">EASTERN BEACH</span>
-        </div>
-        <div class="screenshot-slot">
-          <img src="screenshot2.png" alt="Screenshot 2" />
-          <span class="ss-num">02</span>
-          <span class="ss-label">INTERIOR FOREST</span>
-        </div>
-        <div class="screenshot-slot">
-          <img src="screenshot3.png" alt="Screenshot 3" />
-          <span class="ss-num">03</span>
-          <span class="ss-label">CENTER OF THE ISLAND</span>
-        </div>
-      </div>
-
-      END SCREENSHOTS SECTION -->
-
       <!-- SURVIVOR ROSTER -->
       <div class="roster">
         <div class="section-label">FIVE SURVIVORS</div>
@@ -818,7 +780,6 @@
           <div class="survivor-card">
             <div class="survivor-swatch s-lars">
               <span class="swatch-letter">L</span>
-              <!-- place lars.png in same folder -->
               <img class="swatch-img" src="lars.png" alt="Lars Curati" onerror="this.style.display='none'" />
               <span class="swatch-img-slot"></span>
             </div>
